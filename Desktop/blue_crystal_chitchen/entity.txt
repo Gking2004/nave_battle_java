@@ -1,0 +1,23 @@
+PRODUCTS
+
+INGREDIENTS  
+
+WAREHOUSES  
+
+LOCATIONS  
+
+USERS 
+	id
+	name
+	surname
+	birthday
+	email
+	password
+	gender
+	phone 
+
+ORDERS  
+
+MENU
+
+OFFERTA

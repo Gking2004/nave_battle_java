@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:18
+    container_name: bcc_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: bcc_db
+      POSTGRES_USER: bcc_user
+      POSTGRES_PASSWORD: bcc_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - bcc_network
+
+  backend:
+    build: ./be/blue_crystal_chicken
+    container_name: bcc_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bcc_db
+      SPRING_DATASOURCE_USERNAME: bcc_user
+      SPRING_DATASOURCE_PASSWORD: bcc_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+      JWT_SECRET: v/K3ZpZ1J4TzFvQ2t4c092ZzhYcjZ6U2x0UHF3Tm01Z3I=
+      APP_UPLOAD_DIR: /app/uploads/images
+    volumes:
+      - uploads_data:/app/uploads/images
+    depends_on:
+      - db
+    networks:
+      - bcc_network
+
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: bcc_jenkins
+    restart: always
+    privileged: true
+    user: root
+    ports:
+      - "9090:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    networks:
+      - bcc_network
+
+volumes:
+  postgres_data:
+  uploads_data:
+  jenkins_data:
+
+networks:
+  bcc_network:
+    driver: bridge
